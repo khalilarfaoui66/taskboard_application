@@ -1,0 +1,51 @@
+@startuml diagramme_classes
+skinparam dpi 200
+' Diagramme de classes (modèle conceptuel) — TaskBoard
+skinparam classAttributeIconSize 0
+hide empty members
+
+enum Statut {
+  A_FAIRE
+  EN_COURS
+  TERMINE
+}
+
+enum Priorite {
+  HAUTE
+  MOYENNE
+  BASSE
+}
+
+
+class Tache {
+  - id : int
+  - titre : String
+  - description : String
+  - statut : Statut
+  - priorite : Priorite
+  - date_limite : Date
+  - assigne_a : String
+  + estEnRetard() : bool
+}
+
+
+class GestionTaches {
+  + listerTaches() : List<Tache>
+  + obtenirTache(id : int) : Tache
+  + ajouterTache(t : Tache)
+  + modifierTache(t : Tache)
+  + supprimerTache(id : int)
+  + changerStatut(id : int, s : Statut)
+  + progression() : int
+  + statistiques()
+}
+
+Tache --> Statut
+Tache --> Priorite
+GestionTaches "1" o-- "0..*" Tache : gère
+
+note bottom of GestionTaches
+  Correspond aux fonctions
+  du fichier models.py
+end note
+@enduml

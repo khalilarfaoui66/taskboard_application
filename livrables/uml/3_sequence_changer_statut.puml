@@ -1,0 +1,36 @@
+@startuml sequence_changer_statut
+skinparam dpi 200
+' Diagramme de séquence — Un membre change le statut d'une tâche
+skinparam sequenceMessageAlign center
+autonumber
+
+actor "Membre" as U
+participant "Navigateur" as V
+participant "Contrôleur\n(app.py)" as C
+participant "Modèle\n(models.py)" as M
+database "Base SQLite" as DB
+
+U -> V : clique sur « → Terminé »
+V -> C : POST /statut/<id>/Terminé
+C -> C : vérifier le rôle (session)
+C -> M : obtenir_tache(id)
+M -> DB : SELECT * FROM task WHERE id = ?
+DB --> M : ligne de la tâche
+M --> C : tâche
+
+alt la tâche est assignée à ce membre
+  C -> M : changer_statut(id, "Terminé")
+  M -> DB : UPDATE task SET statut = ? WHERE id = ?
+  C --> V : redirection (302)
+  V -> C : GET /
+  C -> M : lister_taches()
+  M -> DB : SELECT * FROM task
+  DB --> M : liste des tâches
+  M --> C : tâches
+  C --> V : page HTML du tableau mis à jour
+  V --> U : la tâche apparaît dans « Terminé »
+else la tâche est assignée à un autre membre
+  C --> V : page d'erreur 403
+  V --> U : « Accès refusé »
+end
+@enduml

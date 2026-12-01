@@ -1,0 +1,516 @@
+% =====================================================================
+%  Rapport du mini-projet — TaskBoard (Kanban d'équipe)
+%  Outils de travail collaboratif (Génie logiciel) — L2-CS — AU 2026/2027
+%  À compiler avec pdfLaTeX. Ce fichier doit être placé dans le dossier
+%  « livrables », à côté des dossiers « uml » et « captures ».
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{bleu}{RGB}{31,56,100}
+\definecolor{gris}{RGB}{245,245,245}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{gris},
+  frame=single, rulecolor=\color{gray!50},
+  breaklines=true, columns=fullflexible,
+  keepspaces=true, showstringspaces=false,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ç}{{\c{c}}}1 {ê}{{\^e}}1 {É}{{\'E}}1 {â}{{\^a}}1 {ô}{{\^o}}1 {î}{{\^i}}1 {À}{{\`A}}1 {ù}{{\`u}}1 {û}{{\^u}}1 {ï}{{\"i}}1 {ë}{{\"e}}1 {Ê}{{\^E}}1
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small TaskBoard -- Rapport du mini-projet}
+\rhead{\small L2-CS -- AU 2026/2027}
+\cfoot{\thepage}
+\setlist[itemize]{itemsep=2pt,topsep=4pt}
+
+\begin{document}
+
+% ------------------------------------------------------------------ Page de garde
+\begin{titlepage}
+  \centering
+  {\large Matière : Outils de travail collaboratif (Génie logiciel)\par}
+  \vspace{3cm}
+  {\color{bleu}\rule{\linewidth}{1pt}\par}
+  \vspace{0.4cm}
+  {\Huge\bfseries TaskBoard\par}
+  \vspace{0.3cm}
+  {\Large Outil de suivi de tâches pour un travail d'équipe\\(Kanban simplifié)\par}
+  \vspace{0.4cm}
+  {\color{bleu}\rule{\linewidth}{1pt}\par}
+  \vspace{1cm}
+  {\LARGE Rapport du mini-projet\par}
+  \vfill
+  \begin{tabular}{rl}
+    \textbf{Réalisé par :} & Khalil Arfaoui \\
+    \textbf{Niveau :} & L2-CS \\
+    \textbf{Année universitaire :} & 2026/2027 \\
+  \end{tabular}
+  \vspace{1.5cm}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ==================================================================
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+% ==================================================================
+Ce rapport présente le mini-projet réalisé dans le cadre de la matière
+\emph{Outils de travail collaboratif (Génie logiciel)}. L'objectif n'était pas seulement de
+programmer une application, mais d'appliquer les étapes d'un projet de génie logiciel :
+capture des besoins, conception, programmation, tests et déploiement.
+
+Le projet choisi, \textbf{TaskBoard}, est une application web de type \emph{Kanban simplifié}
+qui permet à une petite équipe de suivre ses tâches dans trois colonnes
+(\emph{À faire}, \emph{En cours}, \emph{Terminé}), avec des droits différents selon le rôle
+de chaque utilisateur.
+
+Le rapport décrit d'abord le projet et la méthodologie adoptée, puis l'organisation du travail,
+les étapes réalisées, les interfaces de l'application, et enfin les limites et perspectives.
+
+% ==================================================================
+\section{Présentation du projet}
+% ==================================================================
+TaskBoard aide une petite équipe d'étudiants à savoir qui fait quoi et où en est chaque tâche.
+Les tâches sont rangées dans trois colonnes (\emph{À faire}, \emph{En cours}, \emph{Terminé}),
+avec une priorité, une date limite, une alerte de retard et une barre de progression.
+Les besoins détaillés sont décrits dans le cahier des charges ; on rappelle seulement ici
+les trois acteurs, utiles pour comprendre la suite du rapport.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{lL}
+  \toprule
+  \textbf{Acteur} & \textbf{Ce qu'il peut faire} \\
+  \midrule
+  Chef d'équipe & Créer, modifier, supprimer et assigner les tâches ; déplacer toutes les tâches ; voir les statistiques. \\
+  Membre & Voir le tableau ; déplacer seulement ses propres tâches ; voir « Mes tâches ». \\
+  Observateur & Voir le tableau et les statistiques, sans rien modifier. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+Les rôles sont \textbf{simulés} : l'utilisateur choisit son rôle à l'entrée, sans mot de passe.
+
+% ==================================================================
+\section{Méthodologie de gestion de projet}
+% ==================================================================
+
+\subsection{Méthodologies envisagées}
+\begin{center}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.2cm}LL}
+  \toprule
+  \textbf{Méthodologie} & \textbf{Principe} & \textbf{Adaptée au projet ?} \\
+  \midrule
+  Cascade / cycle en V & Étapes successives, chacune terminée avant la suivante. & Peu adaptée : on ne voit l'application qu'à la fin, et un oubli dans les besoins coûte cher. \\
+  CRISP-DM & Méthode pour les projets de science des données. & Non : TaskBoard n'est pas un projet d'analyse de données. \\
+  SCRUM & Travail découpé en courtes itérations (sprints), chacune produisant une version utilisable. & Oui, sous une forme allégée (voir ci-dessous). \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Choix retenu : SCRUM allégé}
+La méthode SCRUM a été choisie, en version simplifiée. Concrètement, le travail a été découpé en
+trois itérations d'environ une semaine. À la fin de chacune, l'application fonctionnait et
+était testée avant de passer à la suite.
+
+Ce choix a été utile pendant le projet :
+\begin{itemize}
+  \item \textbf{Une version utilisable très tôt} : dès la fin de la première itération, on pouvait
+        déjà créer des tâches et les déplacer entre les colonnes.
+  \item \textbf{Un travail plus simple à organiser} : on ajoutait une seule grande fonctionnalité
+        à la fois (le tableau, puis les rôles, puis les statistiques).
+  \item \textbf{Moins de risques} : les tests écrits au fur et à mesure ont permis de vérifier que
+        l'ajout des rôles ne cassait pas ce qui fonctionnait déjà.
+\end{itemize}
+
+\paragraph{Adaptation à un travail individuel.} SCRUM est prévu pour une équipe. Ici, l'étudiant
+a joué à la fois le rôle de \emph{Product Owner} (il décide quoi faire en priorité) et celui de
+développeur. On a gardé l'essentiel : une liste de besoins classés par priorité (le
+\emph{backlog}) et des itérations courtes.
+
+\subsection{Backlog du produit}
+Les besoins du cahier des charges ont été regroupés et classés par priorité :
+\begin{center}
+\begin{tabularx}{\linewidth}{clcc}
+  \toprule
+  \textbf{N°} & \textbf{Élément du backlog} & \textbf{Priorité} & \textbf{Itération} \\
+  \midrule
+  1 & Créer, modifier, supprimer une tâche          & Haute   & 1 \\
+  2 & Afficher le tableau à trois colonnes et déplacer une tâche & Haute & 1 \\
+  3 & Choisir un rôle (Chef, Membre, Observateur)   & Haute   & 2 \\
+  4 & Contrôle des droits côté serveur (erreur 403) & Haute   & 2 \\
+  5 & Page « Mes tâches » pour le Membre            & Moyenne & 2 \\
+  6 & Détection des tâches en retard et progression & Moyenne & 3 \\
+  7 & Page de statistiques                          & Moyenne & 3 \\
+  8 & Tests automatisés et documentation (README)   & Haute   & 3 \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+% ==================================================================
+\section{Organisation et planification}
+% ==================================================================
+
+\subsection{Planification prévue}
+Le cahier des charges prévoyait un planning de 8 semaines, présenté par un diagramme de GANTT :
+choix du sujet et cahier des charges (S1--S2), conception UML (S2--S3), trois itérations de
+programmation (S3--S6), tests en parallèle (S4--S7), puis déploiement, rapport et présentation
+(S7--S8).
+
+\subsection{Déroulement réel}
+\begin{center}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{3.2cm}L}
+  \toprule
+  \textbf{Étape} & \textbf{Période} & \textbf{Résultat} \\
+  \midrule
+  Choix du sujet & 05/10 -- 09/10/2026 & Sujet « Outil de suivi de tâches (Kanban simplifié) », proposé dans l'énoncé. \\
+  Cahier des charges & 10/10 -- 20/10/2026 & Document LaTeX en 6 parties, remis le 20/10/2026. \\
+  Conception UML & 21/10 -- 03/11/2026 & 4 diagrammes et 2 fiches de cas d'utilisation. \\
+  Itération 1 : tableau Kanban & 04/11 -- 12/11/2026 & Gestion des tâches et tableau à trois colonnes. \\
+  Itération 2 : rôles et droits & 13/11 -- 19/11/2026 & Trois rôles, page « Mes tâches », erreur 403. \\
+  Itération 3 : statistiques et tests & 20/11 -- 27/11/2026 & Retard, progression, statistiques, 22 tests automatisés. \\
+  Déploiement sur GitHub & début décembre 2026 & Dépôt avec le code et le README. \\
+  Rapport et présentation & 28/11 -- 05/12/2026 & Ce rapport et le diaporama de validation. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Outils utilisés}
+\begin{itemize}
+  \item \textbf{Python 3, Flask, SQLite, Jinja2, Bootstrap 5} pour l'application ;
+  \item \textbf{pytest} pour les tests automatisés ;
+  \item \textbf{PlantUML} pour les diagrammes UML ;
+  \item \textbf{\LaTeX{} (Overleaf)} pour le cahier des charges et le rapport ;
+  \item \textbf{Git et GitHub} pour la gestion de version et le déploiement du code.
+\end{itemize}
+
+% ==================================================================
+\section{Étapes réalisées}
+% ==================================================================
+
+\subsection{Capture des besoins}
+Les besoins ont été formalisés dans le cahier des charges : 15 besoins fonctionnels répartis par
+acteur, 5 besoins non fonctionnels (sécurité, ergonomie, fiabilité, maintenabilité, performance),
+la planification, les choix techniques et l'architecture. Ce document a servi de référence pour
+la suite du projet.
+
+\subsection{Conception}
+
+\subsubsection{Diagramme de cas d'utilisation global}
+Il présente l'ensemble des fonctionnalités et les acteurs qui peuvent les utiliser.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\linewidth]{uml/cas_utilisation_global.png}
+  \caption{Diagramme de cas d'utilisation global}
+\end{figure}
+
+\subsubsection{Diagramme de cas d'utilisation détaillé}
+Il détaille le cas « Gérer les tâches » avec les relations \texttt{<<include>>} (étape toujours
+réalisée) et \texttt{<<extend>>} (étape réalisée seulement dans certaines situations).
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\linewidth]{uml/cas_utilisation_detaille.png}
+  \caption{Diagramme de cas d'utilisation détaillé : « Gérer les tâches »}
+\end{figure}
+
+\paragraph{Fiche 1 -- Changer le statut d'une tâche}
+\begin{center}
+\begin{tabularx}{\linewidth}{>{\bfseries}p{3cm}L}
+  \toprule
+  Acteurs & Chef d'équipe, Membre \\
+  Objectif & Faire avancer une tâche entre « À faire », « En cours » et « Terminé ». \\
+  Préconditions & L'utilisateur a choisi son rôle (Chef, ou Membre avec son nom). La tâche existe. \\
+  Postconditions & Le nouveau statut est enregistré ; la tâche apparaît dans la nouvelle colonne et la progression est recalculée. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Scénario nominal} (un Membre déplace sa propre tâche) :
+\begin{enumerate}[itemsep=0pt]
+  \item Le Membre consulte le tableau ou la page « Mes tâches ».
+  \item Le système affiche les boutons de déplacement uniquement sur ses tâches.
+  \item Le Membre clique sur un bouton, par exemple « → Terminé ».
+  \item Le système vérifie que l'utilisateur a le rôle Chef ou Membre.
+  \item Le système récupère la tâche dans la base.
+  \item Le système vérifie que la tâche est assignée au nom du Membre.
+  \item Le système enregistre le nouveau statut.
+  \item Le système réaffiche la page : la tâche apparaît dans la colonne « Terminé ».
+\end{enumerate}
+\textbf{Scénarios alternatifs et d'erreur :}
+\begin{itemize}[itemsep=0pt]
+  \item \textbf{A1} -- Le Chef déplace une tâche : l'étape 6 est toujours acceptée.
+  \item \textbf{A2} -- La tâche n'existe plus : retour au tableau sans modification.
+  \item \textbf{E1} -- La tâche appartient à un autre membre : page « Accès refusé (403) », statut inchangé.
+  \item \textbf{E2} -- L'utilisateur est Observateur : page « Accès refusé (403) ».
+  \item \textbf{E3} -- Aucun rôle choisi : redirection vers la page de choix du rôle.
+\end{itemize}
+
+\paragraph{Fiche 2 -- Créer une tâche}
+\begin{center}
+\begin{tabularx}{\linewidth}{>{\bfseries}p{3cm}L}
+  \toprule
+  Acteur & Chef d'équipe \\
+  Objectif & Ajouter une nouvelle tâche au tableau. \\
+  Préconditions & L'utilisateur a choisi le rôle Chef. \\
+  Postconditions & La tâche est enregistrée avec le statut « À faire » et apparaît dans la première colonne. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Scénario nominal :}
+\begin{enumerate}[itemsep=0pt]
+  \item Le Chef clique sur « + Nouvelle tâche ».
+  \item Le système vérifie que l'utilisateur a le rôle Chef et affiche le formulaire.
+  \item Le Chef saisit le titre, la description, la priorité, la date limite et la personne assignée, puis clique sur « Enregistrer ».
+  \item Le système vérifie que le titre n'est pas vide et que la priorité est valide.
+  \item Le système enregistre la tâche et affiche le tableau avec le message « Tâche ajoutée ».
+\end{enumerate}
+\textbf{Scénarios alternatifs et d'erreur :}
+\begin{itemize}[itemsep=0pt]
+  \item \textbf{A1} -- Le Chef clique sur « Annuler » : retour au tableau sans enregistrement.
+  \item \textbf{E1} -- Titre vide : message « Le titre est obligatoire », rien n'est enregistré.
+  \item \textbf{E2} -- L'utilisateur n'est pas Chef : page « Accès refusé (403) ».
+\end{itemize}
+
+\subsubsection{Diagramme de séquence}
+Il montre les échanges entre les composants lorsqu'un Membre change le statut d'une tâche,
+avec les deux issues possibles : la tâche lui appartient (le statut est modifié) ou elle
+appartient à un autre membre (erreur 403).
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{uml/sequence_changer_statut.png}
+  \caption{Diagramme de séquence : un Membre change le statut d'une tâche}
+\end{figure}
+
+\subsubsection{Diagramme de classes}
+La base de données contient une seule table, \texttt{task}. Le diagramme montre la classe
+\texttt{Tache} avec ses attributs, les valeurs possibles du statut et de la priorité, et
+\texttt{GestionTaches}, qui regroupe les opérations faites par les fonctions de \texttt{models.py}.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.5\linewidth]{uml/diagramme_classes.png}
+  \caption{Diagramme de classes}
+\end{figure}
+
+\subsection{Programmation}
+
+\subsubsection{Organisation du code}
+Le code suit l'architecture MVC prévue dans le cahier des charges : \texttt{models.py} pour les
+données, le dossier \texttt{templates} pour les pages, et \texttt{app.py} pour les routes.
+Les tests sont dans \texttt{tests/test\_app.py}.
+
+\subsubsection{Principales routes}
+\begin{center}
+\begin{tabularx}{\linewidth}{>{\ttfamily\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.3cm}L}
+  \toprule
+  \textbf{\normalfont Route} & \textbf{Rôles autorisés} & \textbf{Action} \\
+  \midrule
+  /role & Tous & Choisir son rôle. \\
+  / & Tous & Afficher le tableau de l'équipe. \\
+  /mes-taches & Membre & Afficher ses propres tâches. \\
+  /statistiques & Chef, Observateur & Afficher les statistiques. \\
+  /ajouter & Chef & Créer une tâche. \\
+  /modifier/<id> & Chef & Modifier une tâche. \\
+  /supprimer/<id> & Chef & Supprimer une tâche. \\
+  /statut/<id>/<statut> & Chef, Membre (ses tâches) & Changer le statut d'une tâche. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{Contrôle des droits}
+Il ne suffit pas de cacher les boutons : si un utilisateur tape directement l'adresse d'une
+action interdite, le serveur la refuse et affiche l'erreur 403 (accès refusé). Par exemple,
+cette fonction décide si l'utilisateur peut changer le statut d'une tâche :
+\begin{lstlisting}[language=Python]
+def peut_changer_statut(tache):
+    role = session.get("role")
+    if role == "Chef":
+        return True          # le Chef peut déplacer toutes les tâches
+    if role == "Membre":
+        nom = (session.get("nom") or "").strip().lower()
+        return bool(nom) and tache["assigne_a"].strip().lower() == nom
+    return False             # l'Observateur ne peut rien modifier
+\end{lstlisting}
+
+\subsubsection{Sécurité des requêtes SQL}
+Dans les requêtes SQL, les valeurs sont passées avec un \texttt{?} au lieu d'être collées
+directement dans la requête. Cela empêche un utilisateur d'écrire du SQL dans un champ
+(injection SQL) :
+\begin{lstlisting}[language=Python]
+conn.execute("SELECT * FROM task WHERE id = ?", (task_id,))
+\end{lstlisting}
+
+\subsection{Tests}
+
+\subsubsection{Types de tests appliqués}
+Deux types de tests automatisés ont été écrits avec \textbf{pytest}. Les tests utilisent une
+base de données de test séparée, pour ne pas toucher aux vraies données.
+\begin{center}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.4cm}cL}
+  \toprule
+  \textbf{Type de test} & \textbf{Nombre} & \textbf{Ce qui est vérifié} \\
+  \midrule
+  Tests unitaires (modèle) & 8 & Les fonctions de \texttt{models.py} prises seules : ajout, suppression, changement de statut, refus d'un titre vide ou d'un statut invalide, calcul du retard, de la progression et des statistiques. \\
+  Tests fonctionnels (pages et actions) & 14 & Les pages et les actions de l'application : choix du rôle, affichage du tableau, ajout et déplacement d'une tâche, page « Mes tâches », message d'erreur pour un titre vide, actions possibles selon le rôle. \\
+  \midrule
+  \textbf{Total} & \textbf{22} & \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Exemple de test fonctionnel.} Ce test envoie le formulaire d'ajout avec un titre
+vide, en tant que Chef. Il vérifie que la page s'affiche de nouveau avec le message
+« Le titre est obligatoire » :
+\begin{lstlisting}[language=Python]
+def test_ajout_titre_vide(app_):
+    donnees = {"titre": "", "priorite": "Basse"}
+    r = client_role(app_, "Chef").post("/ajouter", data=donnees)
+    assert r.status_code == 200 and b"obligatoire" in r.data
+\end{lstlisting}
+
+\subsubsection{Résultat}
+Les tests se lancent avec la commande \texttt{python -m pytest tests -v}.
+Les \textbf{22 tests passent}.
+\begin{lstlisting}
+tests/test_app.py::test_ajouter_et_lister PASSED
+tests/test_app.py::test_titre_vide_refuse PASSED
+...
+tests/test_app.py::test_ajout_titre_vide PASSED
+tests/test_app.py::test_mes_taches_filtre PASSED
+...
+============================== 22 passed ==============================
+\end{lstlisting}
+
+\paragraph{Tests manuels.} En complément, chaque écran a été vérifié dans le navigateur avec les
+trois rôles (voir la section~\ref{sec:interfaces}).
+
+\subsection{Déploiement}
+Le code source est hébergé sur \textbf{GitHub}, ce qui permet de le partager, de garder
+l'historique des modifications et d'en avoir une sauvegarde.
+\begin{itemize}
+  \item \textbf{Lien du dépôt :} [À COMPLÉTER : lien GitHub]
+  \item Le fichier \texttt{.gitignore} indique les fichiers à ne pas envoyer sur GitHub (fichiers
+        temporaires de Python, base de données locale).
+  \item Le fichier \texttt{README.md} explique l'installation, le lancement et les tests.
+\end{itemize}
+Étapes de mise en ligne du code :
+\begin{lstlisting}
+git init
+git add .
+git commit -m "TaskBoard : application, tests et documentation"
+git remote add origin [lien du dépôt GitHub]
+git push -u origin main
+\end{lstlisting}
+Pour lancer l'application après avoir récupéré le dépôt :
+\begin{lstlisting}
+pip install -r requirements.txt
+python app.py      # puis ouvrir http://127.0.0.1:5000
+\end{lstlisting}
+
+% ==================================================================
+\section{Interfaces de l'application}\label{sec:interfaces}
+% ==================================================================
+Les captures suivantes ont été réalisées avec des données de démonstration
+(les membres « khalil » et « yacin » sont des exemples).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{captures/01_choix_du_role.png}
+  \caption{Page de choix du rôle}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{captures/02_tableau_chef.png}
+  \caption{Tableau vu par le Chef : toutes les actions sont disponibles ; une tâche en retard est encadrée en rouge}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{captures/03_formulaire_nouvelle_tache.png}
+  \caption{Formulaire de création d'une tâche (Chef)}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{captures/04_tableau_membre_khalil.png}
+  \caption{Tableau vu par le Membre « khalil » : ses tâches portent le badge « moi » et lui seul peut les déplacer}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{captures/05_mes_taches_khalil.png}
+  \caption{Page « Mes tâches » du Membre « khalil »}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{captures/06_statistiques.png}
+  \caption{Page des statistiques (Chef et Observateur)}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{captures/07_acces_refuse_403.png}
+  \caption{Page d'erreur 403 : un Membre tente d'accéder à la création de tâche}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{captures/08_tableau_observateur.png}
+  \caption{Tableau vu par l'Observateur : lecture seule, aucun bouton d'action}
+\end{figure}
+
+% ==================================================================
+\section{Limites et perspectives}
+% ==================================================================
+
+\subsection{Limites}
+\begin{itemize}
+  \item Les rôles sont simulés : l'utilisateur choisit son rôle sans mot de passe. L'application
+        ne vérifie pas l'identité de l'utilisateur.
+  \item Il n'y a qu'un seul tableau, pour une seule équipe.
+  \item L'application fonctionne en local ; elle n'est pas encore accessible en ligne.
+\end{itemize}
+
+\subsection{Perspectives}
+\begin{itemize}
+  \item Ajouter une authentification réelle (identifiant et mot de passe) et une table des utilisateurs.
+  \item Gérer plusieurs équipes, chacune avec son propre tableau.
+  \item Envoyer des notifications pour les tâches en retard.
+  \item Exporter les tâches au format CSV.
+  \item Mettre l'application en ligne sur un hébergeur (Render, PythonAnywhere, etc.).
+\end{itemize}
+
+% ==================================================================
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+% ==================================================================
+Ce mini-projet a permis de suivre toutes les étapes d'un projet de génie logiciel sur une
+application concrète : rédaction du cahier des charges, conception avec UML, programmation selon
+l'architecture MVC, tests automatisés et déploiement du code sur GitHub.
+
+La méthode SCRUM allégée a permis d'avancer par itérations et de disposer à chaque étape d'une
+version fonctionnelle et testée. Le contrôle des droits par rôle, vérifié côté serveur et couvert
+par des tests, constitue le point central de l'application. Les perspectives identifiées,
+notamment l'authentification réelle, montrent comment TaskBoard pourrait évoluer vers un outil
+utilisable par de vraies équipes.
+
+\end{document}

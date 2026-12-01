@@ -1,0 +1,42 @@
+@startuml cas_utilisation_detaille
+' Diagramme de cas d'utilisation détaillé — « Gérer les tâches »
+left to right direction
+skinparam packageStyle rectangle
+skinparam dpi 200
+skinparam actorStyle awesome
+
+actor "Chef d'équipe" as Chef
+actor "Membre" as Membre
+
+rectangle "TaskBoard — Gérer les tâches" {
+  usecase "Créer une tâche" as C
+  usecase "Modifier une tâche" as M
+  usecase "Supprimer une tâche" as S
+  usecase "Changer le statut\nd'une tâche" as ST
+  usecase "Vérifier le rôle" as V
+  usecase "Valider la saisie\n(titre obligatoire)" as VS
+  usecase "Afficher un message\nd'erreur" as ERR
+  usecase "Refuser l'accès\n(erreur 403)" as R
+}
+
+Chef --> C
+Chef --> M
+Chef --> S
+Chef --> ST
+Membre --> ST
+
+C ..> V : <<include>>
+M ..> V : <<include>>
+S ..> V : <<include>>
+ST ..> V : <<include>>
+C ..> VS : <<include>>
+M ..> VS : <<include>>
+ERR ..> VS : <<extend>>
+R ..> V : <<extend>>
+
+note right of R
+  Si le rôle n'est pas autorisé,
+  ou si un Membre veut changer
+  une tâche qui n'est pas à lui.
+end note
+@enduml

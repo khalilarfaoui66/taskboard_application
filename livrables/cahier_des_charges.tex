@@ -1,0 +1,420 @@
+% =====================================================================
+%  Cahier des charges — TaskBoard (Kanban d'équipe)
+%  Mini-projet partie 1 — Outils de travail collaboratif (Génie logiciel)
+%  L2-CS — AU 2026/2027
+%  À compiler sur Overleaf (compilateur : pdfLaTeX)
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit}
+\usepackage{pgfgantt}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{bleu}{RGB}{31,56,100}
+\definecolor{bleuclair}{RGB}{220,230,242}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small TaskBoard -- Cahier des charges}
+\rhead{\small L2-CS -- AU 2026/2027}
+\cfoot{\thepage}
+
+\setlist[itemize]{itemsep=2pt,topsep=4pt}
+
+\begin{document}
+
+% ------------------------------------------------------------------ Page de garde
+\begin{titlepage}
+  \centering
+  {\large Matière : Outils de travail collaboratif (Génie logiciel)\par}
+  \vspace{3cm}
+  {\color{bleu}\rule{\linewidth}{1pt}\par}
+  \vspace{0.4cm}
+  {\Huge\bfseries TaskBoard\par}
+  \vspace{0.3cm}
+  {\Large Outil de suivi de tâches pour un travail d'équipe\\(Kanban simplifié)\par}
+  \vspace{0.4cm}
+  {\color{bleu}\rule{\linewidth}{1pt}\par}
+  \vspace{1cm}
+  {\LARGE Cahier des charges\par}
+  \vspace{0.3cm}
+  {\large Mini-projet -- Partie 1\par}
+  \vfill
+  \begin{tabular}{rl}
+    \textbf{Réalisé par :} & Khalil Arfaoui \\
+    \textbf{Niveau :} & L2-CS \\
+    \textbf{Année universitaire :} & 2026/2027 \\
+  \end{tabular}
+  \vspace{1.5cm}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ==================================================================
+\section{Objectif du projet}
+% ==================================================================
+
+\subsection{Contexte}
+À l'université, une grande partie des travaux se fait en groupe : mini-projets, TP, rapports, exposés.
+Dans la pratique, la répartition du travail est souvent organisée de manière informelle, par messages
+sur des applications de discussion ou oralement en fin de séance. Il devient alors difficile de savoir
+\emph{qui fait quoi}, \emph{où en est chaque tâche} et \emph{quelles échéances sont proches}.
+
+\subsection{Problème traité}
+L'absence d'un outil simple et partagé entraîne plusieurs difficultés :
+\begin{itemize}
+  \item des tâches oubliées ou réalisées deux fois, faute d'attribution claire ;
+  \item une mauvaise visibilité sur l'avancement global du travail ;
+  \item des dates limites dépassées sans que l'équipe s'en rende compte ;
+  \item des modifications faites par n'importe quel membre, sans règle de responsabilité.
+\end{itemize}
+Les outils professionnels existants (Trello, Jira, etc.) répondent à ce besoin mais sont souvent
+trop riches pour une petite équipe d'étudiants et ne correspondent pas à l'objectif pédagogique
+du module : appliquer soi-même les étapes d'un projet de génie logiciel.
+
+\subsection{Objectif général}
+Développer \textbf{TaskBoard}, une application web de type \emph{Kanban simplifié} permettant à une
+petite équipe de planifier ses tâches, de suivre leur avancement dans trois colonnes
+(\emph{À faire}, \emph{En cours}, \emph{Terminé}) et de respecter des règles de droits selon le
+rôle de chaque utilisateur.
+
+\subsection{Objectifs spécifiques}
+\begin{enumerate}
+  \item Permettre la création, la modification et la suppression de tâches comportant un titre,
+        une description, une priorité, une date limite et une personne assignée.
+  \item Visualiser les tâches sous forme de tableau Kanban à trois colonnes et faire évoluer leur statut.
+  \item Signaler automatiquement les tâches \emph{en retard} (date limite dépassée et tâche non terminée).
+  \item Afficher la progression globale de l'équipe (pourcentage de tâches terminées) et des statistiques
+        (par statut, par priorité, par personne).
+  \item Définir trois rôles (Chef d'équipe, Membre, Observateur) avec des droits différents,
+        vérifiés côté serveur.
+  \item Appliquer les étapes du génie logiciel : cahier des charges, conception UML, programmation,
+        tests, déploiement sur GitHub.
+\end{enumerate}
+
+\subsection{Utilisateurs visés}
+\begin{center}
+\begin{tabularx}{\linewidth}{lL}
+  \toprule
+  \textbf{Acteur} & \textbf{Description} \\
+  \midrule
+  Chef d'équipe & Étudiant responsable du groupe : il organise le travail, crée et attribue les tâches. \\
+  Membre & Étudiant du groupe : il consulte le tableau et fait avancer les tâches qui lui sont assignées. \\
+  Observateur & Personne qui suit le projet sans y participer (par exemple un enseignant) :
+                consultation uniquement. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Remarque sur les rôles.} Dans le périmètre de ce mini-projet, l'utilisateur
+\emph{choisit} son rôle à l'entrée de l'application (rôles simulés, sans mot de passe).
+Il s'agit donc d'un \textbf{contrôle d'accès par rôle} et non d'une authentification.
+Une authentification réelle est prévue comme évolution future (section~\ref{sec:perimetre}).
+
+% ==================================================================
+\section{Besoins fonctionnels}
+% ==================================================================
+Les besoins fonctionnels sont présentés par acteur. Chaque besoin est identifié (BF$x$)
+afin d'être repris dans la conception (diagrammes de cas d'utilisation).
+
+\subsection{Besoins communs à tous les acteurs}
+\begin{itemize}
+  \item \textbf{BF1} -- Choisir son rôle à l'entrée de l'application (le Membre indique aussi son nom).
+  \item \textbf{BF2} -- Consulter le tableau Kanban de l'équipe (trois colonnes, nombre de tâches par colonne).
+  \item \textbf{BF3} -- Voir la barre de progression globale (pourcentage de tâches terminées).
+  \item \textbf{BF4} -- Repérer visuellement les tâches en retard et la priorité de chaque tâche.
+  \item \textbf{BF5} -- Changer de rôle (fin de session).
+\end{itemize}
+
+\subsection{Chef d'équipe}
+\begin{itemize}
+  \item \textbf{BF6} -- Créer une tâche (titre obligatoire, description, priorité, date limite, personne assignée).
+  \item \textbf{BF7} -- Modifier une tâche existante (y compris la réassigner).
+  \item \textbf{BF8} -- Supprimer une tâche.
+  \item \textbf{BF9} -- Déplacer n'importe quelle tâche d'une colonne à une autre (changer son statut).
+  \item \textbf{BF10} -- Consulter les statistiques du projet.
+\end{itemize}
+
+\subsection{Membre}
+\begin{itemize}
+  \item \textbf{BF11} -- Consulter la liste filtrée « Mes tâches » (tâches qui lui sont assignées).
+  \item \textbf{BF12} -- Changer le statut de ses propres tâches uniquement.
+  \item \textbf{BF13} -- Voir ses tâches mises en évidence sur le tableau de l'équipe.
+\end{itemize}
+
+\subsection{Observateur}
+\begin{itemize}
+  \item \textbf{BF14} -- Consulter le tableau en lecture seule (aucune action de modification).
+  \item \textbf{BF15} -- Consulter les statistiques du projet.
+\end{itemize}
+
+\subsection{Synthèse des droits}
+\begin{center}
+\begin{tabularx}{\linewidth}{Lccc}
+  \toprule
+  \textbf{Fonctionnalité} & \textbf{Chef} & \textbf{Membre} & \textbf{Observateur} \\
+  \midrule
+  Consulter le tableau et la progression        & oui & oui & oui \\
+  Créer / modifier / supprimer une tâche         & oui & non & non \\
+  Changer le statut d'une tâche                  & toutes & les siennes & non \\
+  Consulter « Mes tâches »                       & non & oui & non \\
+  Consulter les statistiques                     & oui & non & oui \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+% ==================================================================
+\section{Besoins non fonctionnels}
+% ==================================================================
+L'application est destinée à une petite équipe et s'exécute en local sur le poste de l'étudiant.
+Les besoins non fonctionnels retenus sont les suivants :
+
+\begin{center}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.6cm}L}
+  \toprule
+  \textbf{Besoin} & \textbf{Description et prise en compte} \\
+  \midrule
+  \textbf{BNF1}\newline Sécurité
+    & Chaque rôle ne peut faire que les actions autorisées, même en tapant directement une adresse :
+      le serveur vérifie le rôle et renvoie une erreur 403 sinon. Les requêtes SQL sont paramétrées
+      pour éviter les injections SQL. \\
+  \addlinespace
+  \textbf{BNF2}\newline Ergonomie
+    & Interface simple en français : trois colonnes, couleurs pour la priorité et le retard,
+      seuls les boutons autorisés pour le rôle sont affichés. \\
+  \addlinespace
+  \textbf{BNF3}\newline Fiabilité
+    & Les saisies sont contrôlées (titre obligatoire, priorité et statut autorisés) et les
+      fonctionnalités sont vérifiées par des tests automatisés (pytest). \\
+  \addlinespace
+  \textbf{BNF4}\newline Maintenabilité
+    & Code organisé en MVC (fichiers séparés), commenté, avec un README et un suivi de version Git. \\
+  \addlinespace
+  \textbf{BNF5}\newline Performance
+    & Application légère (une seule table, base SQLite locale), suffisante pour une petite équipe. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Limite.} Les rôles sont simulés, sans mot de passe ; une authentification réelle
+est prévue comme perspective (section~\ref{sec:perimetre}).
+
+
+% ==================================================================
+\section{Planification du projet}
+% ==================================================================
+
+\subsection{Méthodologie retenue}
+Le projet suit une démarche \textbf{SCRUM allégée}, adaptée à un travail individuel de courte durée :
+\begin{itemize}
+  \item le projet est court (2 mois) et les besoins peuvent être précisés en cours de route ;
+  \item un découpage en \emph{sprints} courts permet d'obtenir rapidement une version utilisable,
+        puis de l'enrichir ;
+  \item chaque sprint se termine par une version testée, ce qui limite les risques.
+\end{itemize}
+L'étudiant cumule les rôles de \emph{Product Owner} (il définit et priorise le besoin) et
+d'équipe de développement. Les phases de capture des besoins et de conception sont réalisées
+au début, comme demandé par l'énoncé, puis la programmation est découpée en trois sprints.
+
+\subsection{Découpage en tâches}
+\begin{center}
+\begin{tabularx}{\linewidth}{clcL}
+  \toprule
+  \textbf{N°} & \textbf{Tâche} & \textbf{Semaines} & \textbf{Livrable} \\
+  \midrule
+  T1 & Choix du sujet et étude de l'existant      & S1     & Sujet validé \\
+  T2 & Rédaction du cahier des charges            & S1--S2 & Cahier des charges (LaTeX) \\
+  T3 & Conception UML                             & S2--S3 & Cas d'utilisation, séquence, classes \\
+  T4 & Sprint 1 : modèle de données et tableau Kanban & S3--S4 & Version 1 (CRUD + colonnes) \\
+  T5 & Sprint 2 : rôles et droits d'accès         & S5     & Version 2 (3 rôles, erreur 403) \\
+  T6 & Sprint 3 : statistiques, retard, progression & S6   & Version 3 (statistiques) \\
+  T7 & Tests unitaires et fonctionnels            & S4--S7 & Suite de tests automatisés \\
+  T8 & Déploiement sur GitHub et documentation    & S7     & Dépôt GitHub + README \\
+  T9 & Rapport et présentation                    & S7--S8 & Rapport PDF + PowerPoint \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Diagramme de GANTT}
+Le planning ci-dessous s'étend sur 8 semaines (2 mois). Les tests (T7) sont menés en parallèle
+des sprints, dès qu'une fonctionnalité est disponible.
+
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{ganttchart}[
+    hgrid,
+    vgrid={*1{dotted}},
+    x unit=1.45cm,
+    y unit chart=0.62cm,
+    bar/.append style={fill=bleu!70},
+    group/.append style={fill=bleu},
+    group top shift=0.35, group height=0.3, group peaks height=0.12, group peaks width=0.15,
+    milestone/.append style={fill=red!70},
+    bar label font=\small,
+    group label font=\small\bfseries,
+    milestone label font=\small\itshape,
+    title label font=\small\bfseries,
+    title/.append style={fill=bleuclair}
+  ]{1}{8}
+  \gantttitle{Planning sur 2 mois}{8} \\
+  \gantttitlelist{1,...,8}{1} \\
+  \ganttgroup{Analyse et conception}{1}{3} \\
+  \ganttbar{T1 -- Choix du sujet}{1}{1} \\
+  \ganttbar{T2 -- Cahier des charges}{1}{2} \\
+  \ganttmilestone{Remise du cahier des charges}{2} \\
+  \ganttbar{T3 -- Conception UML}{2}{3} \\
+  \ganttgroup{Réalisation (sprints)}{3}{7} \\
+  \ganttbar{T4 -- Sprint 1 : Kanban}{3}{4} \\
+  \ganttbar{T5 -- Sprint 2 : rôles}{5}{5} \\
+  \ganttbar{T6 -- Sprint 3 : statistiques}{6}{6} \\
+  \ganttbar{T7 -- Tests}{4}{7} \\
+  \ganttgroup{Livraison}{7}{8} \\
+  \ganttbar{T8 -- GitHub et documentation}{7}{7} \\
+  \ganttbar{T9 -- Rapport et présentation}{7}{8} \\
+  \ganttmilestone{Validation en classe}{8}
+\end{ganttchart}%
+}
+\end{center}
+\noindent\small Les numéros en tête de colonnes correspondent aux semaines S1 à S8.\normalsize
+
+\subsection{Faisabilité et risques}
+Le sujet est volontairement modeste et réalisable en 2 mois par un étudiant de L2 :
+une seule table de données, cinq écrans, des technologies légères et bien documentées.
+\begin{center}
+\begin{tabularx}{\linewidth}{LL}
+  \toprule
+  \textbf{Risque} & \textbf{Mesure prévue} \\
+  \midrule
+  Retard sur la programmation & Fonctionnalités prioritaires d'abord (sprint 1) ; les statistiques peuvent être réduites. \\
+  Découverte de Flask         & Framework minimal, documentation abondante, application de petite taille. \\
+  Régressions lors des ajouts & Tests automatisés relancés à chaque sprint. \\
+  Perte de code               & Versionnement avec Git et sauvegarde sur GitHub. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+% ==================================================================
+\section{Choix techniques}
+% ==================================================================
+\begin{center}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash\bfseries}p{2.6cm}>{\raggedright\arraybackslash}p{2.8cm}L}
+  \toprule
+  \textbf{Élément} & \textbf{Choix} & \textbf{Justification} \\
+  \midrule
+  Langage & Python 3 & Langage étudié en cours, syntaxe lisible, nombreuses bibliothèques ; proposé par l'énoncé pour les projets Web. \\
+  Framework Web & Flask & Framework léger (micro-framework) : on écrit soi-même les routes et le contrôle des droits, ce qui permet de bien comprendre l'architecture. Django a été écarté car il est plus lourd et impose beaucoup de conventions pour un projet de cette taille. \\
+  Base de données & SQLite & Base relationnelle stockée dans un simple fichier, intégrée à Python (module \texttt{sqlite3}) : aucune installation de serveur. Suffisante pour une petite équipe. PostgreSQL ou MySQL seraient justifiés pour de nombreux utilisateurs simultanés. \\
+  Vues & Jinja2 & Moteur de gabarits intégré à Flask : génère les pages HTML à partir des données. \\
+  Interface & Bootstrap 5 & Mise en page claire et adaptée aux différentes tailles d'écran sans écrire beaucoup de CSS (cartes, badges, barre de progression). \\
+  Tests & pytest & Outil de test standard en Python ; le client de test de Flask permet de simuler les requêtes et les rôles. \\
+  Gestion de version & Git & Suivi des modifications et retour en arrière possible. \\
+  Hébergement du code & GitHub & Dépôt distant demandé par l'énoncé pour le déploiement ; sert aussi de sauvegarde et de vitrine du projet. \\
+  Conception & PlantUML & Diagrammes UML écrits sous forme de texte, donc versionnables avec le code. \\
+  Rédaction & \LaTeX{} / Overleaf & Exigé par l'énoncé pour le cahier des charges. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+% ==================================================================
+\section{Architecture de l'application}
+% ==================================================================
+
+\subsection{Architecture MVC}
+L'application suit le patron \textbf{Modèle -- Vue -- Contrôleur (MVC)}, qui sépare les
+responsabilités et facilite la maintenance :
+\begin{itemize}
+  \item \textbf{Modèle} (\texttt{models.py}) : accès à la base SQLite et règles métier
+        (validation des données, calcul du retard, de la progression et des statistiques).
+  \item \textbf{Vue} (\texttt{templates/*.html}) : gabarits Jinja2 + Bootstrap qui affichent les pages.
+  \item \textbf{Contrôleur} (\texttt{app.py}) : routes Flask qui reçoivent les requêtes,
+        vérifient le rôle, appellent le modèle et choisissent la vue à afficher.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[
+    box/.style={draw, rounded corners, align=center, minimum width=3cm, minimum height=1cm, fill=bleuclair},
+    arr/.style={-{Stealth[length=2.5mm]}, thick}
+  ]
+  \node[box, fill=gray!15] (nav) at (0,0) {Navigateur};
+  \node[box] (ctrl) at (5,0) {Contrôleur\\\texttt{app.py}};
+  \node[box] (model) at (5,-2.2) {Modèle\\\texttt{models.py}};
+  \node[box, fill=orange!20] (base) at (5,-4.4) {Base SQLite};
+  \node[box] (vue) at (0,-2.2) {Vue\\\texttt{templates}};
+  \draw[arr] (nav) -- node[above, font=\footnotesize]{requête} (ctrl);
+  \draw[arr] (ctrl) -- (model);
+  \draw[arr] (model) -- (base);
+  \draw[arr] (ctrl) -- node[above, sloped, font=\footnotesize]{données} (vue);
+  \draw[arr] (vue) -- node[left, font=\footnotesize]{page HTML} (nav);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Description des composants et de leurs interactions}
+\begin{enumerate}
+  \item L'utilisateur choisit son rôle ; celui-ci (et le nom du membre) est enregistré dans la
+        \emph{session} Flask.
+  \item Avant chaque action, le contrôleur vérifie le rôle de l'utilisateur.
+        Sans rôle, l'utilisateur est redirigé vers la page de choix ; avec un rôle non autorisé,
+        une page d'erreur 403 est renvoyée. Pour le changement de statut, le contrôleur vérifie
+        en plus qu'un Membre est bien la personne assignée à la tâche.
+  \item Le contrôleur appelle les fonctions du modèle (lister, ajouter, modifier, supprimer,
+        changer le statut, calculer les statistiques).
+  \item Le modèle exécute des requêtes SQL paramétrées sur la base SQLite.
+  \item Le contrôleur transmet les données à une vue Jinja2.
+  \item La vue génère la page HTML (avec Bootstrap) renvoyée au navigateur.
+\end{enumerate}
+
+\subsection{Données}
+Les données sont stockées dans une table unique \texttt{task} :
+\begin{center}
+\begin{tabularx}{\linewidth}{llL}
+  \toprule
+  \textbf{Champ} & \textbf{Type} & \textbf{Rôle} \\
+  \midrule
+  id          & entier (clé primaire) & Identifiant auto-incrémenté \\
+  titre       & texte, obligatoire    & Intitulé de la tâche \\
+  description & texte                 & Détails \\
+  statut      & texte                 & À faire, En cours ou Terminé (par défaut : À faire) \\
+  priorite    & texte                 & Haute, Moyenne ou Basse (par défaut : Moyenne) \\
+  date\_limite & texte (date)         & Échéance, utilisée pour détecter le retard \\
+  assigne\_a  & texte                 & Nom du membre responsable \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Écrans prévus}
+\begin{enumerate}
+  \item Choix du rôle (Chef, Membre avec saisie du nom, Observateur).
+  \item Tableau Kanban de l'équipe avec barre de progression (actions selon le rôle).
+  \item Formulaire de création / modification d'une tâche (Chef).
+  \item « Mes tâches » (Membre).
+  \item Statistiques (Chef et Observateur).
+\end{enumerate}
+Une page d'erreur 403 s'affiche en cas d'action non autorisée.
+
+\subsection{Périmètre et évolutions possibles}\label{sec:perimetre}
+Afin de rester réalisable en 2 mois, les points suivants sont \textbf{hors périmètre} et
+constituent des perspectives :
+\begin{itemize}
+  \item authentification réelle par identifiant et mot de passe ;
+  \item possibilité pour un membre de s'attribuer lui-même une tâche ;
+  \item notifications des tâches en retard et export des tâches (CSV) ;
+  \item mise en ligne de l'application sur un hébergeur (Render, PythonAnywhere, etc.).
+\end{itemize}
+
+\end{document}

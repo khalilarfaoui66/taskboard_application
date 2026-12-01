@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h4 class="mb-3">Statistiques du projet</h4>
+<div class="row mb-4 text-center">
+  <div class="col-md-3 mb-2"><div class="card"><div class="card-body"><div class="fs-2">{{ stats.total }}</div><div class="text-muted">Tâches</div></div></div></div>
+  <div class="col-md-3 mb-2"><div class="card"><div class="card-body"><div class="fs-2 text-success">{{ stats.progression }} %</div><div class="text-muted">Progression</div></div></div></div>
+  <div class="col-md-3 mb-2"><div class="card"><div class="card-body"><div class="fs-2 text-primary">{{ stats.par_statut['En cours'] }}</div><div class="text-muted">En cours</div></div></div></div>
+  <div class="col-md-3 mb-2"><div class="card"><div class="card-body"><div class="fs-2 text-danger">{{ stats.en_retard }}</div><div class="text-muted">En retard</div></div></div></div>
+</div>
+<div class="row">
+  <div class="col-md-4 mb-3"><div class="card"><div class="card-header fw-bold">Par statut</div>
+    <ul class="list-group list-group-flush">
+      {% for k, v in stats.par_statut.items() %}<li class="list-group-item d-flex justify-content-between">{{ k }}<span class="badge bg-secondary">{{ v }}</span></li>{% endfor %}
+    </ul></div></div>
+  <div class="col-md-4 mb-3"><div class="card"><div class="card-header fw-bold">Par priorité</div>
+    <ul class="list-group list-group-flush">
+      {% for k, v in stats.par_priorite.items() %}<li class="list-group-item d-flex justify-content-between">{{ k }}<span class="badge bg-secondary">{{ v }}</span></li>{% endfor %}
+    </ul></div></div>
+  <div class="col-md-4 mb-3"><div class="card"><div class="card-header fw-bold">Par personne</div>
+    <ul class="list-group list-group-flush">
+      {% for k, v in stats.par_personne.items() %}<li class="list-group-item d-flex justify-content-between">{{ k }}<span class="badge bg-secondary">{{ v }}</span></li>{% endfor %}
+    </ul></div></div>
+</div>
+{% endblock %}

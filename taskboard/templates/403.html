@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="alert alert-danger text-center">
+  <h4>⛔ Accès refusé (403)</h4>
+  <p>Votre rôle ne vous autorise pas à effectuer cette action.</p>
+  <a class="btn btn-primary" href="{{ url_for('index') }}">Retour au tableau</a>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="text-center mb-4">
+  <h3>Bienvenue sur TaskBoard</h3>
+  <p class="text-muted">Choisissez votre rôle pour accéder à l'application (rôles simulés, sans mot de passe)</p>
+</div>
+<div class="row justify-content-center">
+  <div class="col-md-4 mb-3">
+    <div class="card h-100"><div class="card-body">
+      <h5>👑 Chef d'équipe</h5>
+      <p class="small text-muted">Crée, assigne, modifie et supprime les tâches. Voit les statistiques.</p>
+      <form method="post"><input type="hidden" name="role" value="Chef"><button class="btn btn-primary w-100">Entrer</button></form>
+    </div></div>
+  </div>
+  <div class="col-md-4 mb-3">
+    <div class="card h-100"><div class="card-body">
+      <h5>🧑‍💻 Membre</h5>
+      <p class="small text-muted">Voit l'équipe et fait avancer ses propres tâches.</p>
+      <form method="post">
+        <input type="hidden" name="role" value="Membre">
+        <input class="form-control mb-2" name="nom" list="membres" placeholder="Votre nom (ex : khalil)" autocomplete="off">
+        <datalist id="membres">{% for m in membres %}<option value="{{ m }}">{% endfor %}</datalist>
+        <button class="btn btn-primary w-100">Entrer</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-md-4 mb-3">
+    <div class="card h-100"><div class="card-body">
+      <h5>👁️ Observateur</h5>
+      <p class="small text-muted">Consulte le tableau et les statistiques en lecture seule.</p>
+      <form method="post"><input type="hidden" name="role" value="Observateur"><button class="btn btn-primary w-100">Entrer</button></form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

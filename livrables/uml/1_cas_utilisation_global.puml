@@ -1,0 +1,49 @@
+@startuml cas_utilisation_global
+' Diagramme de cas d'utilisation global — TaskBoard
+left to right direction
+skinparam packageStyle rectangle
+skinparam dpi 200
+skinparam actorStyle awesome
+
+actor "Chef d'équipe" as Chef
+actor "Membre" as Membre
+actor "Observateur" as Obs
+
+rectangle "TaskBoard" {
+  usecase "Créer une tâche" as UC4
+  usecase "Modifier une tâche" as UC5
+  usecase "Supprimer une tâche" as UC6
+  usecase "Changer le statut\nd'une tâche" as UC7
+  usecase "Choisir son rôle" as UC1
+  usecase "Consulter le tableau\net la progression" as UC2
+  usecase "Changer de rôle" as UC3
+  usecase "Consulter\n« Mes tâches »" as UC9
+  usecase "Consulter\nles statistiques" as UC8
+}
+
+Chef --> UC4
+Chef --> UC5
+Chef --> UC6
+Chef --> UC7
+Chef --> UC1
+Chef --> UC2
+Chef --> UC3
+Chef --> UC8
+
+Membre --> UC7
+Membre --> UC1
+Membre --> UC2
+Membre --> UC3
+Membre --> UC9
+
+Obs --> UC1
+Obs --> UC2
+Obs --> UC3
+Obs --> UC8
+
+note right of UC7
+  Chef : toutes les tâches
+  Membre : uniquement
+  ses propres tâches
+end note
+@enduml

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<h4 class="mb-3">{{ titre }}</h4>
+<div class="mb-4">
+  <div class="d-flex justify-content-between"><strong>Progression</strong><span>{{ progression }} %</span></div>
+  <div class="progress" style="height: 22px;">
+    <div class="progress-bar bg-success" role="progressbar" style="width: {{ progression }}%">{{ progression }} %</div>
+  </div>
+</div>
+
+<div class="row">
+  {% for statut, taches in colonnes.items() %}
+  <div class="col-md-4 mb-4">
+    <div class="card h-100">
+      <div class="card-header fw-bold">{{ statut }} <span class="badge bg-secondary">{{ taches|length }}</span></div>
+      <div class="card-body">
+        {% for t in taches %}
+        <div class="card mb-3 {{ 'border-danger' if t.en_retard else '' }}">
+          <div class="card-body">
+            <h6 class="card-title">{{ t.titre }}
+              <span class="badge {{ 'bg-danger' if t.priorite == 'Haute' else ('bg-warning text-dark' if t.priorite == 'Moyenne' else 'bg-info text-dark') }}">{{ t.priorite }}</span>
+            </h6>
+            {% if t.description %}<p class="card-text small">{{ t.description }}</p>{% endif %}
+            {% if t.assigne_a %}<p class="small mb-1">👤 {{ t.assigne_a }}{% if t.est_a_moi %} <span class="badge bg-success">moi</span>{% endif %}</p>{% endif %}
+            {% if t.date_limite %}
+              <p class="small mb-2 {{ 'text-danger fw-bold' if t.en_retard else 'text-muted' }}">
+                📅 {{ t.date_limite }}{% if t.en_retard %} — EN RETARD{% endif %}
+              </p>
+            {% endif %}
+            <div class="d-flex flex-wrap gap-1">
+              {% if t.peut_statut %}
+                {% for s in statuts if s != statut %}
+                <form method="post" action="{{ url_for('statut', task_id=t.id, statut=s) }}">
+                  <button class="btn btn-sm btn-outline-primary">→ {{ s }}</button>
+                </form>
+                {% endfor %}
+              {% endif %}
+              {% if role == 'Chef' %}
+                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('modifier', task_id=t.id) }}">Modifier</a>
+                <form method="post" action="{{ url_for('supprimer', task_id=t.id) }}">
+                  <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <p class="text-muted small">Aucune tâche</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
